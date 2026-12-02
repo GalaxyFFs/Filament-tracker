@@ -31,22 +31,19 @@ export default function AddFilament({ onNavigate }: AddFilamentProps) {
   const { addFilament, updateFilament, settings, filaments, editingFilamentId, setEditingFilamentId } = useAppContext();
   const { showToast } = useToast();
 
-  const editingFilament = useMemo(
-    () => editingFilamentId ? filaments.find((f) => f.id === editingFilamentId) : null,
-    [filaments, editingFilamentId]
-  );
+  const editingFilament = editingFilamentId ? filaments.find((f) => f.id === editingFilamentId) : null;
 
-  const [type, setType] = useState("");
-  const [colorHex, setColorHex] = useState("");
-  const [name, setName] = useState("");
-  const [fullSpoolWeight, setFullSpoolWeight] = useState("");
-  const [currentWeight, setCurrentWeight] = useState("");
+  const [type, setType] = useState(editingFilament?.material || "");
+  const [colorHex, setColorHex] = useState(editingFilament?.colorHex?.replace("#", "") || "");
+  const [name, setName] = useState(editingFilament?.name || "");
+  const [fullSpoolWeight, setFullSpoolWeight] = useState(editingFilament?.weightTotal.toString() || "1000");
+  const [currentWeight, setCurrentWeight] = useState(editingFilament?.weightRemaining.toString() || "");
   const [rolls, setRolls] = useState(1);
-  const [manufacturer, setManufacturer] = useState("");
+  const [manufacturer, setManufacturer] = useState(editingFilament?.brand || (settings.manufacturers[0] || "Generic"));
   const [newManufacturer, setNewManufacturer] = useState("");
   const [showTypeDropdown, setShowTypeDropdown] = useState(false);
   const [showManufacturerDropdown, setShowManufacturerDropdown] = useState(false);
-  const [price, setPrice] = useState("");
+  const [price, setPrice] = useState(editingFilament?.price.toString() || "");
 
   const handleSave = () => {
     if (!type) {
@@ -158,35 +155,6 @@ export default function AddFilament({ onNavigate }: AddFilamentProps) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  // Sync form state when editingFilamentId changes
-  useEffect(() => {
-    if (editingFilamentId) {
-      const filament = filaments.find((f) => f.id === editingFilamentId);
-      if (filament) {
-        setType(filament.material);
-        setColorHex(filament.colorHex.replace("#", ""));
-        setName(filament.name);
-        setFullSpoolWeight(filament.weightTotal.toString());
-        setCurrentWeight(filament.weightRemaining.toString());
-        setManufacturer(filament.brand);
-        setPrice(filament.price.toString());
-        setShowTypeDropdown(false);
-        setShowManufacturerDropdown(false);
-      }
-    } else {
-      // Reset to defaults when not editing
-      setType("");
-      setColorHex("#EE7739".replace("#", ""));
-      setName(generateDefaultName());
-      setFullSpoolWeight("1000");
-      setCurrentWeight("");
-      setManufacturer(settings.manufacturers[0] || "Generic");
-      setPrice("");
-      setShowTypeDropdown(false);
-      setShowManufacturerDropdown(false);
-    }
-  }, [editingFilamentId, filaments]);
 
   return (
     <div className="max-w-2xl mx-auto pb-8 md:pb-12">

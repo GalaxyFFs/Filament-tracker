@@ -18,6 +18,8 @@ export type Page =
 export default function App() {
   const [currentPage, setCurrentPage] = useState<Page>("dashboard");
 
+  const renderAddFilamentKey = useState(0)[0];
+
   const renderPage = () => {
     switch (currentPage) {
       case "dashboard":
